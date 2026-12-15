@@ -1,12 +1,13 @@
 ---
 global:
   pattern: omnicloud-as-a-service
+  singleArgoCD: true
   options:
     useCSV: false
     syncPolicy: Automatic
     installPlanApproval: Automatic
 main:
-  clusterGroupName: hub
+  variant: hub
   multiSourceConfig:
     enabled: true
     clusterGroupChartVersion: "0.9.*"
