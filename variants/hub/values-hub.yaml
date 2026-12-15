@@ -1,13 +1,14 @@
 clusterGroup:
   name: hub
-  isHubCluster: true
-
   namespaces:
-    - ansible-automation-platform
-    - golang-external-secrets
-    - open-cluster-management
-    - vault
-    - group-sync-operator
+    ansible-automation-platform:
+    external-secrets-operator:
+      operatorGroup: true
+      targetNamespaces: []
+    external-secrets:
+    open-cluster-management:
+    vault:
+    group-sync-operator:
   subscriptions:
     acm:
       name: advanced-cluster-management
@@ -22,6 +23,10 @@ clusterGroup:
       namespace: group-sync-operator
       channel: alpha
       source: community-operators
+    eso:
+      name: openshift-external-secrets-operator
+      namespace: external-secrets-operator
+      channel: stable-v1
   argoProjects:
     - hub
     - infrastructure
@@ -35,7 +40,9 @@ clusterGroup:
       namespace: open-cluster-management
       argoProject: hub
       chart: acm
-      chartVersion: 0.1.*
+      chartVersion: 0.2.*
+      extraValuesFiles:
+        - '/overrides/values-imported-clusters.yaml'
     vault:
       name: vault
       namespace: vault

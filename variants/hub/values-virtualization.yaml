@@ -1,10 +1,12 @@
 clusterGroup:
   name: virtualization
-  isHubCluster: false
   namespaces:
-    - golang-external-secrets
-    - openshift-cnv
-    - openshift-nmstate
+    external-secrets-operator:
+      operatorGroup: true
+      tragetNamespaces: []
+    external-secrets:
+    openshift-cnv:
+    openshift-nmstate:
   # The only subscription on spokes is gitops which gets managed by ACM
   subscriptions:
     # Runs VMs as first-class OpenShift workloads on KVM.
@@ -20,16 +22,22 @@ clusterGroup:
       name: kubernetes-nmstate-operator
       namespace: openshift-nmstate
       source: redhat-operators
+    eso:
+      name: openshift-external-secrets-operator
+      namespace: external-secrets-operator
+      channel: stable-v1
+
   argoProjects:
     - eso
     - virtualization
   applications:
-    golang-external-secrets:
-      name: golang-external-secrets
-      namespace: golang-external-secrets
+    openshift-external-secrets:
+      name: openshift-external-secrets-operator
+      namespace: external-secrets-operator
       argoProject: eso
-      chart: golang-external-secrets
-      chartVersion: 0.1.*
+      chart: openshift-external-secrets
+      chartVersion: 0.0.*
+
     # Creates the HyperConverged CR once the kubevirt-hyperconverged subscription
     # above has installed the operator - this is what activates OpenShift Virtualization
     openshift-virt:

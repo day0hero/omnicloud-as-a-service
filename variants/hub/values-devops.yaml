@@ -1,9 +1,11 @@
 clusterGroup:
   name: devops
-  isHubCluster: false
   namespaces:
-    - golang-external-secrets
-    - devops
+    external-secrets-operator:
+      operatorGroup: true
+      targetNamespaces: []
+    external-secrets:
+    devops:
   # The only subscription on spokes is gitops which gets managed by ACM
   subscriptions:
     clair:
@@ -22,16 +24,20 @@ clusterGroup:
       channel: latest
       name: openshift-pipelines-operator-rh
       source: redhat-operators
+    eso:
+      channel: stable-v1
+      name: openshift-external-secrets-operator
+      namespace: external-secrets-operator
   argoProjects:
     - eso
     - devops
   applications:
-    golang-external-secrets:
-      name: golang-external-secrets
-      namespace: golang-external-secrets
+    openshift-external-secrets:
+      name: openshift-external-secrets
+      namespace: external-secrets
       argoProject: eso
-      chart: golang-external-secrets
-      chartVersion: 0.1.*
+      chart: openshift-external-secrets
+      chartVersion: 0.0.*
     rbac:
       name: rbac
       namespace: devops
