@@ -3,7 +3,7 @@ clusterGroup:
   namespaces:
     external-secrets-operator:
       operatorGroup: true
-      tragetNamespaces: []
+      targetNamespaces: []
     external-secrets:
     openshift-cnv:
     openshift-nmstate:
@@ -32,8 +32,8 @@ clusterGroup:
     - virtualization
   applications:
     openshift-external-secrets:
-      name: openshift-external-secrets-operator
-      namespace: external-secrets-operator
+      name: openshift-external-secrets
+      namespace: external-secrets
       argoProject: eso
       chart: openshift-external-secrets
       chartVersion: 0.0.*
