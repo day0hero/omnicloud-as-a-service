@@ -1,0 +1,101 @@
+clusterGroup:
+  name: hub
+  isHubCluster: true
+
+  namespaces:
+    - ansible-automation-platform
+    - golang-external-secrets
+    - open-cluster-management
+    - vault
+    - group-sync-operator
+  subscriptions:
+    acm:
+      name: advanced-cluster-management
+      namespace: open-cluster-management
+      channel: release-2.17
+    aap-operator:
+      name: ansible-automation-platform-operator
+      namespace: ansible-automation-platform
+      channel: stable-2.7
+    group-sync-operator:
+      name: group-sync-operator
+      namespace: group-sync-operator
+      channel: alpha
+      source: community-operators
+  argoProjects:
+    - hub
+    - infrastructure
+  sharedValueFiles:
+    - '/overrides/values-{{ $.Values.global.clusterPlatform }}.yaml'
+    - '/overrides/values-{{ $.Values.global.clusterVersion }}-{{ $.Values.clusterGroup.name }}.yaml'
+    - '/values-omnicloud-as-a-service.yaml'
+  applications:
+    acm:
+      name: acm
+      namespace: open-cluster-management
+      argoProject: hub
+      chart: acm
+      chartVersion: 0.1.*
+    vault:
+      name: vault
+      namespace: vault
+      argoProject: hub
+      chart: hashicorp-vault
+      chartVersion: 0.1.*
+    golang-external-secrets:
+      name: golang-external-secrets
+      namespace: golang-external-secrets
+      argoProject: hub
+      chart: golang-external-secrets
+      chartVersion: 0.1.*
+    aap-config:
+      name: aap-config
+      namespace: ansible-automation-platform
+      argoProject: hub
+      path: charts/hub/aap-config
+    hive:
+      name: hive-clusters
+      namespace: hive
+      project: infrastructure
+      path: charts/all/infrastructure/hiveClusters
+    group-sync:
+      name: group-sync-config
+      namespace: group-sync-operator
+      project: infrastructure
+      path: charts/all/infrastructure/group-sync
+    ldap-oauth:
+      name: ldap-oauth
+      namespace: openshift-config
+      project: infrastructure
+      path: charts/all/infrastructure/oauth
+  imperative:
+    jobs:
+      - name: hello-world
+        # ansible playbook to be run
+        playbook: rhvp.cluster_utils.hello_world
+        # per playbook timeout in seconds
+        timeout: 234
+        # verbosity: "-v"
+  managedClusterGroups:
+    exampleRegion:
+      name: devops
+      acmlabels:
+        - name: clusterGroup
+          value: devops
+      helmOverrides:
+        - name: clusterGroup.isHubCluster
+          value: false
+    # ADDED: registers the standalone OpenShift Virtualization cartridge
+    # (values-virtualization.yaml) as a second, independently selectable
+    # clusterGroup - a cluster imported with clusterGroup=virtualization
+    # gets OpenShift Virtualization + NMState, not the DevOps toolchain.
+    # It deploys side-by-side with the devops cartridge above; selecting
+    # one does not require or exclude the other.
+    virtualizationRegion:
+      name: virtualization
+      acmlabels:
+        - name: clusterGroup
+          value: virtualization
+      helmOverrides:
+        - name: clusterGroup.isHubCluster
+          value: false
